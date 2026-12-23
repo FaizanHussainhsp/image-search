@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image Similarity Search</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 860px; margin: 40px auto; padding: 0 20px; color: #1f2933; }
+  form { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
+  button { font: inherit; padding: 8px 20px; border: 0; border-radius: 6px; background: #1d4ed8; color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; }
+  #preview { width: 160px; }
+  #preview[hidden] { display: none; }
+  #message { min-height: 24px; }
+  #message.error { color: #b91c1c; }
+  #results { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+</style>
+</head>
+<body>
+<h1>Image Similarity Search</h1>
+<p>Upload an image to see the 5 most similar images in the dataset.</p>
+<form id="form">
+  <input type="file" id="file" aria-label="Image" accept="image/jpeg,image/png,image/webp" required>
+  <button id="button">Search</button>
+</form>
+<img id="preview" alt="Your image" hidden>
+<p id="message" role="status"></p>
+<div id="results"></div>
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function showMessage(text, isError = false) {
+    $("message").textContent = text;
+    $("message").className = isError ? "error" : "";
+  }
+
+  $("file").addEventListener("change", () => {
+    const file = $("file").files[0];
+    $("results").replaceChildren();
+    showMessage("");
+    $("preview").hidden = !file;
+    if (file) $("preview").src = URL.createObjectURL(file);
+  });
+  $("preview").addEventListener("error", () => { $("preview").hidden = true; });
+
+  $("form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const body = new FormData();
+    body.append("file", $("file").files[0]);
+    $("button").disabled = true;
+    $("results").replaceChildren();
+    showMessage("Searching...");
+    try {
+      const response = await fetch("/search", { method: "POST", body });
+      const data = await response.json();
+      if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Please choose an image.");
+      for (const result of data.results) {
+        const card = document.createElement("div");
+        const image = document.createElement("img");
+        image.src = result.url;
+        image.alt = result.label;
+        const text = document.createElement("div");
+        text.textContent = `${result.label} · ${result.score.toFixed(3)}`;
+        card.append(image, text);
+        $("results").append(card);
+      }
+      showMessage("Most similar images, best match first:");
+    } catch (error) {
+      showMessage(error.message, true);
+    } finally {
+      $("button").disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
