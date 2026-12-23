@@ -18,7 +18,7 @@ The full design is in [docs/design.pdf](docs/design.pdf).
 Use Python 3.12. Intel Macs need 3.12 or older, because PyTorch no longer supports them on newer versions.
 
 ```
-python3.12 -m venv .venv
+python3.12 -m venv .venv         # Windows: py -3.12 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python -m scripts.prepare_data     # downloads CIFAR-10 and saves the images
