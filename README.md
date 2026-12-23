@@ -19,7 +19,7 @@ Use Python 3.12. Intel Macs need 3.12 or older, because PyTorch no longer suppor
 
 ```
 python3.12 -m venv .venv         # Windows: py -3.12 -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
+source .venv/bin/activate         # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python -m scripts.prepare_data     # downloads CIFAR-10 and saves the images
 python -m scripts.build_index      # downloads CLIP and computes the vectors
@@ -29,6 +29,10 @@ uvicorn app.main:app
 Open http://localhost:8000 for the web page, or http://localhost:8000/docs for the API documentation.
 
 The first run downloads about 170 MB for CIFAR-10 and 600 MB for CLIP.
+
+On Windows, if you see `DLL load failed while importing _C`, install the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) and restart the computer.
+
+I tested the project on an Intel Mac and on Windows, both with Python 3.12.
 
 ## API
 
